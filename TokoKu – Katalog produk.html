@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TokoKu – Katalog produk</title>
+<meta name="claude:search" content="Katalog toko online berisi produk fashion, elektronik, perlengkapan rumah, dan aksesori lengkap dengan gambar produk, pencarian, filter kategori, harga dalam rupiah, dan tombol pesan lewat WhatsApp. Tampilan bersih dengan blok warna datar, responsif untuk ponsel dan desktop. Mirip etalase marketplace atau toko UMKM.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f8;--sf:#fff;--tx:#131a33;--mu:#596280;--bd:#cfd5e3;--ac:#2848e8;--ai:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131c;--sf:#181c28;--tx:#eef0f7;--mu:#9aa3b8;--bd:#333a4f;--ac:#7f95ff;--ai:#0b1030;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10131c;--sf:#181c28;--tx:#eef0f7;--mu:#9aa3b8;--bd:#333a4f;--ac:#7f95ff;--ai:#0b1030;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--sf)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--sf);border-bottom:1px solid var(--bd)}
+.w{max-width:1080px;margin:0 auto;padding:0 16px}
+.bar{display:flex;align-items:center;gap:14px;padding-block:12px}
+.logo{font-weight:800;font-size:21px;letter-spacing:-.03em}
+#q{flex:1;min-width:0;font:inherit;color:var(--tx);background:var(--bg);border:2px solid var(--bd);border-radius:999px;padding:9px 16px}
+.hero{background:var(--ac);color:var(--ai);border-radius:24px;padding:28px 22px;margin:20px 0 18px}
+h1{margin:0 0 8px;font-size:clamp(26px,6.4vw,42px);line-height:1.1;font-weight:800;letter-spacing:-.03em;max-width:18ch}
+.hero p{margin:0;max-width:44ch}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{flex:none;cursor:pointer;font:inherit;font-weight:700;color:var(--tx);background:var(--sf);border:2px solid var(--bd);border-radius:999px;padding:7px 16px}
+.chip[aria-pressed="true"]{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.count{margin:6px 0 14px;color:var(--mu);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px;padding-bottom:8px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 20px}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pic{position:relative;aspect-ratio:1;display:grid;place-items:center;color:#131a33;background:hsl(var(--h) 85% 80%);border:2px solid #131a33;border-radius:22px}
+.pic svg{width:82%;height:82%}
+.pic svg *{stroke-linejoin:round;stroke-linecap:round}
+.tag{position:absolute;top:10px;left:10px;z-index:1;background:#fff;color:#131a33;border:2px solid #131a33;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:800;transform:rotate(-4deg)}
+.info{padding:10px 2px 0}
+.cat{display:block;color:var(--mu);font-size:13px}
+.name{margin:0;font-size:16px;line-height:1.3;font-weight:700}
+.rate{display:block;margin-top:2px;color:var(--mu);font-size:13px}
+.price{margin-top:6px;font-size:18px;font-weight:800;letter-spacing:-.02em}
+.old{margin-left:8px;color:var(--mu);font-size:13px;font-weight:500}
+.buy{display:block;margin-top:10px;text-align:center;text-decoration:none;font-weight:700;color:var(--ai);background:var(--ac);border-radius:12px;padding:10px 12px}
+.buy:hover{filter:brightness(1.12)}
+.empty{padding:40px 0;color:var(--mu)}
+footer{padding:28px 0 36px;color:var(--mu);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="w bar"><span class="logo">TokoKu</span><input id="q" type="search" placeholder="Cari produk…" aria-label="Cari produk"></div></header>
+<main class="w">
+<section class="hero"><h1>Belanja santai, pesan lewat WhatsApp</h1><p>Pilih produk yang kamu suka, lalu kirim pesanan langsung ke penjual.</p></section>
+<div class="chips" id="chips" role="group" aria-label="Kategori"></div>
+<p class="count" id="count"></p>
+<div class="grid" id="grid"></div>
+<p class="empty" id="empty" hidden>Produk tidak ditemukan. Coba kata kunci lain atau pilih kategori Semua.</p>
+</main>
+<footer class="w">TokoKu. Harga dan stok dapat berubah sewaktu-waktu.</footer>
+<script>
+const WA=""; /* isi nomor WhatsApp toko, contoh: 6281234567890 */
+const $=i=>document.getElementById(i);
+const S=b=>`<svg viewBox="0 0 200 200" aria-hidden="true">${b}</svg>`;
+const rp=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(v);
+const P=[
+{n:"Sneakers Putih Klasik",c:"Fashion",p:349000,o:429000,r:"4,8",j:1200,h:205,s:'<path d="M30 138V112q0-10 10-14l28-10q10 18 34 18q20 0 34 18l28 8q10 3 10 6z" fill="#fff" stroke="currentColor" stroke-width="4"/><rect x="26" y="138" width="152" height="16" rx="8" fill="#e8564a" stroke="currentColor" stroke-width="4"/><path d="M44 128q34 10 72-4" stroke="#e8564a" stroke-width="5" fill="none"/><path d="M82 108l-6 8M94 112l-6 8M106 116l-6 8" stroke="currentColor" stroke-width="4"/>'},
+{n:"Tas Ransel Kanvas",c:"Fashion",p:275000,t:"Baru",r:"4,7",j:640,h:45,s:'<path d="M85 58v-8a15 15 0 0 1 30 0v8" fill="none" stroke="currentColor" stroke-width="5"/><rect x="55" y="55" width="90" height="112" rx="30" fill="#3a6ea5" stroke="currentColor" stroke-width="4"/><rect x="72" y="112" width="56" height="42" rx="12" fill="#2f5a87" stroke="currentColor" stroke-width="4"/><path d="M72 92h56" stroke="#f2c14e" stroke-width="5"/><rect x="92" y="126" width="16" height="9" rx="3" fill="#f2c14e"/>'},
+{n:"Headphone Nirkabel",c:"Elektronik",p:499000,o:599000,r:"4,6",j:980,h:150,s:'<path d="M52 122V102a48 48 0 0 1 96 0v20" fill="none" stroke="currentColor" stroke-width="10"/><rect x="36" y="108" width="32" height="54" rx="15" fill="#7c5cd6" stroke="currentColor" stroke-width="4"/><rect x="132" y="108" width="32" height="54" rx="15" fill="#7c5cd6" stroke="currentColor" stroke-width="4"/><circle cx="52" cy="135" r="6" fill="#d9ccff"/><circle cx="148" cy="135" r="6" fill="#d9ccff"/>'},
+{n:"Jam Tangan Pintar",c:"Elektronik",p:799000,r:"4,5",j:410,h:340,s:'<rect x="78" y="18" width="44" height="164" rx="12" fill="currentColor"/><rect x="58" y="58" width="84" height="84" rx="24" fill="#e9ecf2" stroke="currentColor" stroke-width="4"/><rect x="67" y="67" width="66" height="66" rx="17" fill="#101522"/><circle cx="100" cy="100" r="19" fill="none" stroke="#4fd1a5" stroke-width="5"/><path d="M100 100V89M100 100l8 5" stroke="#fff" stroke-width="4"/><rect x="142" y="88" width="8" height="18" rx="3" fill="currentColor"/>'},
+{n:"Mug Keramik Hangat",c:"Rumah",p:65000,r:"4,9",j:2300,h:255,s:'<path d="M80 58q-8-8 0-16M100 58q-8-8 0-16M120 58q-8-8 0-16" fill="none" stroke="#9aa3b2" stroke-width="4"/><path d="M130 88h10a19 19 0 0 1 0 38h-10" fill="none" stroke="currentColor" stroke-width="6"/><path d="M58 72h72v62a26 26 0 0 1-26 26H84a26 26 0 0 1-26-26z" fill="#f4a261" stroke="currentColor" stroke-width="4"/><path d="M58 98h72" stroke="#fff" stroke-width="6" opacity=".7"/>'},
+{n:"Lampu Meja Minimalis",c:"Rumah",p:189000,o:229000,r:"4,7",j:530,h:270,s:'<rect x="74" y="160" width="52" height="11" rx="5.5" fill="currentColor"/><rect x="96" y="100" width="8" height="62" fill="currentColor"/><path d="M62 100l18-52h40l18 52z" fill="#f2c14e" stroke="currentColor" stroke-width="4"/><ellipse cx="100" cy="106" rx="30" ry="6" fill="#fff3b8" opacity=".8"/>'},
+{n:"Kacamata Hitam Retro",c:"Aksesori",p:129000,t:"Baru",r:"4,4",j:310,h:25,s:'<path d="M34 96l-14-6M166 96l14-6" stroke="currentColor" stroke-width="5"/><rect x="34" y="84" width="58" height="44" rx="19" fill="#1f2937" stroke="currentColor" stroke-width="4"/><rect x="108" y="84" width="58" height="44" rx="19" fill="#1f2937" stroke="currentColor" stroke-width="4"/><path d="M92 98q8-8 16 0" fill="none" stroke="currentColor" stroke-width="5"/><path d="M46 98l14-6M120 98l14-6" stroke="#fff" stroke-width="4" opacity=".6"/>'},
+{n:"Dompet Kulit Slim",c:"Aksesori",p:159000,r:"4,8",j:870,h:120,s:'<rect x="38" y="62" width="124" height="88" rx="14" fill="#8b5a3c" stroke="currentColor" stroke-width="4"/><path d="M52 76h96" stroke="#d9b08c" stroke-width="3" stroke-dasharray="6 5"/><rect x="122" y="96" width="50" height="32" rx="11" fill="#a8704b" stroke="currentColor" stroke-width="4"/><circle cx="140" cy="112" r="5" fill="#f2c14e"/>'}
+];
+const cats=["Semua",...new Set(P.map(x=>x.c))];
+let cat="Semua";
+function render(){
+const k=$("q").value.trim().toLowerCase();
+const L=P.filter(x=>(cat==="Semua"||x.c===cat)&&x.n.toLowerCase().includes(k));
+$("grid").innerHTML=L.map(x=>{
+const tg=x.o?`-${Math.round(100-x.p/x.o*100)}%`:x.t||"";
+const msg=encodeURIComponent(`Halo, saya mau pesan ${x.n} (${rp(x.p)})`);
+return `<article><div class="pic" role="img" aria-label="${x.n}" style="--h:${x.h}">${tg?`<span class="tag">${tg}</span>`:""}${S(x.s)}</div><div class="info"><span class="cat">${x.c}</span><h2 class="name">${x.n}</h2><span class="rate">★ ${x.r} (${x.j} terjual)</span><div class="price">${rp(x.p)}${x.o?`<s class="old">${rp(x.o)}</s>`:""}</div><a class="buy" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${msg}">Pesan via WhatsApp</a></div></article>`}).join("");
+$("count").textContent=`${L.length} produk`;
+$("empty").hidden=L.length>0;
+}
+$("chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}">${c}</button>`).join("");
+$("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.textContent;[...$("chips").children].forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
+$("q").oninput=render;
+render();
+</script>
+</body>
+</html>
